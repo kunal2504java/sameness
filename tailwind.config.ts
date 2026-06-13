@@ -8,12 +8,13 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        paper: "#E7E9E0",
+        paper: "#FAFAF7",
         toner: "#1B1A17",
-        ditto: "#574A9E",
-        "ditto-2": "#8A7FC4",
-        "reg-red": "#C8412B",
-        grid: "#C9CCC0",
+        ditto: "#5E4BFF",
+        "ditto-2": "#9A8FFF",
+        "reg-red": "#FF2E2E",
+        grid: "#E8E8E4",
+        flash: "#FF4D00",
       },
       fontFamily: {
         display: ["var(--font-zilla)", "Georgia", "serif"],
