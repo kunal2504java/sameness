@@ -1,0 +1,337 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:ital,wght@0,400;0,700;1,700&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --paper:#E7E9E0;
+    --toner:#1B1A17;
+    --ditto:#574A9E;
+    --ditto-2:#8A7FC4;
+    --reg-red:#C8412B;
+    --grid:#C9CCC0;
+    --display:'Zilla Slab',Georgia,serif;
+    --body:'Space Grotesk',system-ui,sans-serif;
+    --mono:'Space Mono','SFMono-Regular',monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  .stage{
+    min-height:100vh;
+    background:var(--paper);
+    color:var(--toner);
+    font-family:var(--body);
+    position:relative;
+    overflow:hidden;
+    /* blueprint grid */
+    background-image:
+      linear-gradient(var(--grid) 1px,transparent 1px),
+      linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+    background-size:34px 34px;
+    background-position:center;
+  }
+  .stage::after{ /* paper vignette + faint toner noise feel */
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(120% 90% at 50% 0%,transparent 60%,rgba(27,24,23,.06));
+    mix-blend-mode:multiply;
+  }
+
+  /* registration crop marks */
+  .crop{position:fixed;width:26px;height:26px;z-index:40;color:var(--ditto);opacity:.85}
+  .crop.tl{top:14px;left:14px}
+  .crop.tr{top:14px;right:14px}
+  .crop.bl{bottom:14px;left:14px}
+  .crop.br{bottom:14px;right:14px}
+
+  .frame{
+    position:relative;z-index:5;
+    max-width:840px;margin:0 auto;
+    padding:64px 28px 80px;
+    min-height:100vh;
+    display:flex;flex-direction:column;
+  }
+
+  /* masthead */
+  .masthead{
+    display:flex;justify-content:space-between;align-items:baseline;
+    border-bottom:1.5px solid var(--toner);
+    padding-bottom:10px;
+  }
+  .bureau{
+    font-family:var(--mono);font-size:11px;letter-spacing:.22em;
+    text-transform:uppercase;font-weight:700;
+  }
+  .bureau .seal{color:var(--ditto)}
+  .filing{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:#6b6a63}
+
+  /* ===== INTAKE ===== */
+  .intake{flex:1;display:flex;flex-direction:column;justify-content:center;
+    position:relative;padding:48px 0}
+  .ghost-stack{position:absolute;inset:0;pointer-events:none;z-index:0}
+  .ghost{
+    position:absolute;border:1.4px solid var(--ditto-2);opacity:.30;
+    border-radius:2px;left:50%;top:50%;width:300px;height:200px;
+    transform:translate(-50%,-50%) rotate(var(--r));
+    animation:drift 9s ease-in-out infinite alternate;
+  }
+  .ghost::before{content:"";position:absolute;left:14px;right:14px;top:16px;height:30px;background:var(--ditto-2);opacity:.5}
+  .ghost::after{content:"";position:absolute;left:14px;top:58px;width:120px;height:9px;
+    box-shadow:0 0 0 var(--ditto-2),0 22px 0 var(--ditto-2),0 44px 0 var(--ditto-2);
+    background:var(--ditto-2)}
+  @keyframes drift{from{transform:translate(-50%,-52%) rotate(var(--r))}
+    to{transform:translate(-48%,-48%) rotate(calc(var(--r) * -1))}}
+
+  .intake-inner{position:relative;z-index:2}
+  .kicker{font-family:var(--mono);font-size:11px;letter-spacing:.2em;
+    text-transform:uppercase;color:var(--ditto);margin:0 0 14px}
+  .headline{
+    font-family:var(--display);font-weight:700;font-style:italic;
+    font-size:clamp(38px,7vw,76px);line-height:.96;letter-spacing:-.02em;
+    margin:0 0 8px;color:var(--toner);filter:url(#inkgain-soft);
+  }
+  .subline{max-width:30ch;font-size:15px;color:#3a3833;margin:0 0 30px;line-height:1.45}
+  .intake-row{display:flex;gap:0;max-width:560px;border:1.6px solid var(--toner);
+    background:#fff;align-items:stretch}
+  .url-in{flex:1;border:0;outline:0;background:transparent;
+    font-family:var(--mono);font-size:14px;padding:16px 16px;color:var(--toner)}
+  .url-in::placeholder{color:#9a988f}
+  .run{border:0;cursor:pointer;background:var(--ditto);color:var(--paper);
+    font-family:var(--mono);font-weight:700;font-size:12px;letter-spacing:.16em;
+    text-transform:uppercase;padding:0 22px;display:flex;align-items:center;gap:8px;
+    transition:background .15s}
+  .run:hover{background:#473c84}
+  .run:focus-visible,.url-in:focus-visible{outline:2px solid var(--ditto);outline-offset:2px}
+  .micro{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:#6b6a63;margin-top:14px}
+
+  /* scan sweep */
+  .scan{position:fixed;inset:0;z-index:35;pointer-events:none;opacity:0}
+  .scan.go{opacity:1}
+  .scan .bar{position:absolute;left:0;right:0;height:140px;
+    background:linear-gradient(var(--ditto),transparent);opacity:.28;
+    top:-160px}
+  .scan.go .bar{animation:sweep 1.6s cubic-bezier(.6,0,.4,1) forwards}
+  @keyframes sweep{to{top:100%}}
+
+  /* ===== SPECIMEN ===== */
+  .specimen{display:none;flex:1;padding-top:30px}
+  .specimen.show{display:block;animation:develop .5s ease both}
+  @keyframes develop{from{opacity:0}to{opacity:1}}
+  .spec-tag{font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;
+    text-align:center;color:#6b6a63;border-top:1px solid var(--grid);
+    border-bottom:1px solid var(--grid);padding:6px 0;margin-bottom:26px}
+
+  .verdict-row{display:flex;justify-content:space-between;gap:24px;align-items:flex-start;flex-wrap:wrap}
+  .verdict-left h2{font-family:var(--mono);font-size:11px;letter-spacing:.2em;
+    text-transform:uppercase;color:var(--ditto);margin:0 0 6px}
+  .domain{font-family:var(--display);font-style:italic;font-weight:700;
+    font-size:clamp(30px,5vw,46px);margin:0;line-height:1;filter:url(#inkgain-soft)}
+  .edition{font-family:var(--mono);font-size:12px;color:#3a3833;margin-top:14px}
+  .edition b{color:var(--reg-red)}
+
+  .stamp{
+    border:3px solid var(--reg-red);color:var(--reg-red);
+    padding:12px 16px 10px;text-align:center;transform:rotate(-4deg);
+    box-shadow:0 0 0 1px var(--reg-red) inset;flex:0 0 auto;
+  }
+  .stamp .num{font-family:var(--display);font-weight:700;font-size:46px;line-height:.9;
+    filter:url(#inkgain-hard)}
+  .stamp .band{font-family:var(--mono);font-weight:700;font-size:11px;letter-spacing:.14em;margin-top:4px}
+
+  .block{margin-top:38px}
+  .block-h{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;
+    color:var(--ditto);border-bottom:1.4px solid var(--toner);padding-bottom:6px;margin:0 0 14px;
+    display:flex;justify-content:space-between}
+  .block-h span{color:#6b6a63}
+
+  .infractions{list-style:none;margin:0;padding:0}
+  .infractions li{display:grid;grid-template-columns:34px 1fr auto;gap:12px;
+    padding:10px 0;border-bottom:1px dotted var(--grid);align-items:baseline}
+  .code{font-family:var(--mono);font-size:12px;color:var(--ditto);font-weight:700}
+  .charge{font-size:15px}
+  .charge q{font-style:italic;font-family:var(--display);font-weight:700}
+  .count{font-family:var(--mono);font-size:11px;color:#6b6a63;white-space:nowrap}
+
+  /* fingerprint */
+  .fp-wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .fp{height:72px;flex:1;min-width:240px}
+  .fp-cap{font-family:var(--mono);font-size:11px;color:#3a3833;max-width:18ch}
+  .fp-cap b{color:var(--reg-red)}
+
+  /* receipts */
+  .receipts{position:relative;height:200px;margin-top:6px}
+  .copy-card{position:absolute;top:0;width:210px;height:168px;background:#fff;
+    border:1.4px solid var(--toner);padding:14px;left:0;
+    box-shadow:3px 3px 0 rgba(87,74,158,.18)}
+  .copy-card .cc-h{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--ditto);
+    text-transform:uppercase;word-break:break-all}
+  .copy-card .cc-q{font-family:var(--display);font-style:italic;font-weight:700;font-size:18px;
+    line-height:1.1;margin-top:10px;filter:url(#inkgain-soft)}
+  .copy-card .cc-link{position:absolute;bottom:12px;left:14px;font-family:var(--mono);
+    font-size:10px;color:#6b6a63}
+  .cc1{transform:rotate(-6deg);z-index:1;opacity:.8}
+  .cc2{transform:rotate(-2deg);left:46px;z-index:2;opacity:.9}
+  .cc3{transform:rotate(2deg);left:96px;z-index:3}
+  .cc4{transform:rotate(5deg);left:150px;z-index:2;opacity:.92}
+  .cc5{transform:rotate(9deg);left:208px;z-index:1;opacity:.82}
+
+  .actions{display:flex;gap:14px;margin-top:46px;flex-wrap:wrap}
+  .btn{font-family:var(--mono);font-weight:700;font-size:12px;letter-spacing:.14em;
+    text-transform:uppercase;padding:14px 20px;cursor:pointer;border:1.6px solid var(--toner);background:transparent;color:var(--toner)}
+  .btn.primary{background:var(--ditto);border-color:var(--ditto);color:var(--paper)}
+  .btn:hover{transform:translate(-1px,-1px)}
+  .btn:focus-visible{outline:2px solid var(--ditto);outline-offset:2px}
+
+  .footer-note{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:#6b6a63;
+    text-align:center;margin-top:40px;text-transform:uppercase}
+
+  @media (max-width:560px){
+    .stamp{transform:rotate(-3deg) scale(.92)}
+    .receipts{height:230px}
+    .infractions li{grid-template-columns:28px 1fr;}
+    .infractions .count{grid-column:2;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .ghost{animation:none}
+    .scan,.scan.go .bar{animation:none;display:none}
+    .specimen.show{animation:none}
+  }
+</style>
+
+<!-- SVG ink-gain filters: fake photocopy toner spread -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="inkgain-soft">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="4" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="1.4" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="inkgain-hard">
+    <feMorphology operator="dilate" radius="0.35" result="d"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="9" result="n"/>
+    <feDisplacementMap in="d" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
+
+<div class="stage">
+  <svg class="crop tl" viewBox="0 0 26 26"><path d="M13 0v26M0 13h26" stroke="currentColor" stroke-width="1.4"/></svg>
+  <svg class="crop tr" viewBox="0 0 26 26"><path d="M13 0v26M0 13h26" stroke="currentColor" stroke-width="1.4"/></svg>
+  <svg class="crop bl" viewBox="0 0 26 26"><path d="M13 0v26M0 13h26" stroke="currentColor" stroke-width="1.4"/></svg>
+  <svg class="crop br" viewBox="0 0 26 26"><path d="M13 0v26M0 13h26" stroke="currentColor" stroke-width="1.4"/></svg>
+
+  <div class="scan" id="scan"><div class="bar"></div></div>
+
+  <div class="frame">
+    <div class="masthead">
+      <div class="bureau"><span class="seal">✛</span> The Bureau of Sameness</div>
+      <div class="filing">Filings · 4,098 specimens processed</div>
+    </div>
+
+    <!-- INTAKE -->
+    <section class="intake" id="intake">
+      <div class="ghost-stack" aria-hidden="true">
+        <div class="ghost" style="--r:-8deg"></div>
+        <div class="ghost" style="--r:-3deg"></div>
+        <div class="ghost" style="--r:4deg"></div>
+        <div class="ghost" style="--r:10deg"></div>
+      </div>
+      <div class="intake-inner">
+        <p class="kicker">Originality inspection · no. SS-1</p>
+        <h1 class="headline">Feed a URL<br>into the machine.</h1>
+        <p class="subline">We'll tell you how generic your landing page is — and show you the strangers whose sites say the exact same thing.</p>
+        <div class="intake-row">
+          <input class="url-in" id="url" placeholder="https://your-startup.com" value="https://acme.com" aria-label="URL to inspect">
+          <button class="run" id="run">Run it through ▸</button>
+        </div>
+        <p class="micro">1 specimen · ~9 sec · no account · we link, we never copy</p>
+      </div>
+    </section>
+
+    <!-- SPECIMEN -->
+    <section class="specimen" id="specimen" aria-live="polite">
+      <div class="spec-tag">Specimen No. 4098 — received, developed, filed</div>
+
+      <div class="verdict-row">
+        <div class="verdict-left">
+          <h2>Verdict</h2>
+          <p class="domain">acme.com</p>
+          <p class="edition">Edition <b>4,098</b> of an identical run.</p>
+        </div>
+        <div class="stamp">
+          <div class="num">87</div>
+          <div class="band">INDISTINGUISHABLE</div>
+        </div>
+      </div>
+
+      <div class="block">
+        <h3 class="block-h">Infractions noted <span>3 of 9 logged</span></h3>
+        <ul class="infractions">
+          <li><span class="code">§1</span><span class="charge">Opens with <q>We're on a mission to…</q></span><span class="count">shared by 612 sites</span></li>
+          <li><span class="code">§2</span><span class="charge">Gradient hero, centered, one CTA</span><span class="count">shared by 1,204 sites</span></li>
+          <li><span class="code">§3</span><span class="charge"><q>Trusted by teams at</q> + logo wall</span><span class="count">shared by 880 sites</span></li>
+        </ul>
+      </div>
+
+      <div class="block">
+        <h3 class="block-h">Sameness fingerprint</h3>
+        <div class="fp-wrap">
+          <svg class="fp" id="fp" viewBox="0 0 360 72" preserveAspectRatio="none" aria-label="Generated sameness fingerprint"></svg>
+          <p class="fp-cap">Looks unique. Isn't. This exact pattern is shared by <b>312 sites</b>.</p>
+        </div>
+      </div>
+
+      <div class="block">
+        <h3 class="block-h">Receipts <span>sites that sound like you</span></h3>
+        <div class="receipts">
+          <div class="copy-card cc1"><div class="cc-h">nimbus.io</div><div class="cc-q">"On a mission to reimagine work."</div><div class="cc-link">→ open</div></div>
+          <div class="copy-card cc2"><div class="cc-h">getlattice.app</div><div class="cc-q">"On a mission to empower teams."</div><div class="cc-link">→ open</div></div>
+          <div class="copy-card cc3"><div class="cc-h">flowbase.co</div><div class="cc-q">"On a mission to simplify work."</div><div class="cc-link">→ open</div></div>
+          <div class="copy-card cc4"><div class="cc-h">usepylon.com</div><div class="cc-q">"On a mission to rethink ops."</div><div class="cc-link">→ open</div></div>
+          <div class="copy-card cc5"><div class="cc-h">heyorbit.dev</div><div class="cc-q">"On a mission to power teams."</div><div class="cc-link">→ open</div></div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn primary" onclick="alert('In production: generates a 1200×630 specimen card for sharing.')">Share verdict</button>
+        <button class="btn" id="again">Run another</button>
+      </div>
+
+      <p class="footer-note">Filed under: indistinguishable.</p>
+    </section>
+  </div>
+</div>
+
+<script>
+  // build the fingerprint barcode (deterministic-looking violet strip)
+  (function(){
+    const svg=document.getElementById('fp'); if(!svg) return;
+    const seed=[7,2,9,4,1,6,3,8,5,2,7,4,9,1,6,3,8,2,5,7,1,9,4,6,3,8,2,7,5,1,9,4,6,2,8,3,7,1,5,9];
+    let x=0;
+    seed.forEach((v,i)=>{
+      const w=2+(v%4)*2.1, h=20+(v*5.4)%52, gap=2+(i%3);
+      const op=0.45+((v*i)%6)/12;
+      const r=document.createElementNS('http://www.w3.org/2000/svg','rect');
+      r.setAttribute('x',x); r.setAttribute('y',(72-h)/2);
+      r.setAttribute('width',w); r.setAttribute('height',h);
+      r.setAttribute('fill', i%7===0 ? '#C8412B' : '#574A9E');
+      r.setAttribute('opacity',op.toFixed(2));
+      svg.appendChild(r); x+=w+gap;
+    });
+  })();
+
+  const intake=document.getElementById('intake');
+  const spec=document.getElementById('specimen');
+  const scan=document.getElementById('scan');
+  const reduce=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+  function reveal(){
+    if(reduce){ intake.style.display='none'; spec.classList.add('show'); window.scrollTo(0,0); return; }
+    scan.classList.add('go');
+    setTimeout(()=>{ intake.style.display='none'; spec.classList.add('show'); window.scrollTo({top:0,behavior:'smooth'});},900);
+    setTimeout(()=>scan.classList.remove('go'),1700);
+  }
+  function back(){ spec.classList.remove('show'); intake.style.display='flex'; }
+
+  document.getElementById('run').addEventListener('click',reveal);
+  document.getElementById('url').addEventListener('keydown',e=>{if(e.key==='Enter')reveal();});
+  document.getElementById('again').addEventListener('click',back);
+</script>
